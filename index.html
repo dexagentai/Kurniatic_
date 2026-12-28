@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurniatic_ - Ikan Hias Cupang, Guppy & Molly</title>
+  <!-- Supabase JS Client via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #dc2626;       /* Merah clean */
+      --primary-dark: #b91c1c;
+      --primary-light: #fef2f2;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --wa: #16a34a;
+      --wa-dark: #15803d;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Sticky Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-links .hide-mobile {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .nav-links .hide-mobile {
+        display: inline;
+      }
+    }
+
+    .admin-btn {
+      font-size: 0.8rem !important;
+      color: var(--muted) !important;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .admin-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary) !important;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 44px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 64px 0;
+      }
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 40px;
+      }
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #fecaca;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    @media (min-width: 768px) {
+      .hero h1 {
+        font-size: 2.6rem;
+      }
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 520px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hero-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(220, 38, 38, 0.12);
+      border: 4px solid #fff;
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Section Spacing & Titles */
+    section.block {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* 3 Kartu Kategori */
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cat-card {
+      position: relative;
+      height: 180px;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 18px;
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .cat-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .cat-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(17, 24, 39, 0.82) 0%, rgba(17, 24, 39, 0.1) 100%);
+      z-index: 1;
+    }
+
+    .cat-card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .cat-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .cat-card span {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    /* Keunggulan Toko */
+    .features-bg {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .features-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+    }
+
+    .feature-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+    }
+
+    .feature-box h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-box p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Toolbar Pencarian & Filter Katalog */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .toolbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--card);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grid Katalog */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .catalog-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .catalog-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #e5e7eb;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-stock {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(17, 24, 39, 0.82);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-stock.out {
+      background: #6b7280;
+    }
+
+    .badge-cat {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .card-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: auto;
+      margin-bottom: 10px;
+    }
+
+    .btn-wa {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+
+    .btn-wa:hover {
+      background: var(--wa-dark);
+    }
+
+    .btn-wa.disabled {
+      background: #d1d5db;
+      color: #6b7280;
+      pointer-events: none;
+    }
+
+    /* Tabel Riwayat Terjual */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 500px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Tentang Kami */
+    .about-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .about-card {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: center;
+      }
+    }
+
+    .about-info p {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .contact-list li {
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <div class="nav-container">
+      <a href="#beranda" class="brand">
+        <span class="brand-icon">K</span>
+        <span>Kurniatic_</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#beranda" class="hide-mobile">Beranda</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#riwayat">Riwayat</a>
+        <a href="#tentang" class="hide-mobile">Tentang Kami</a>
+        <a href="admin.html" class="admin-btn">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. Hero Section -->
+  <section id="beranda" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-badge">Stok Update &amp; Siap Kirim</span>
+        <h1>Koleksi Ikan Hias <span>Cupang, Guppy &amp; Molly</span> Berkualitas</h1>
+        <p>Dipilih dari indukan sehat dengan warna tegas. Cek stok langsung di katalog dan pesan mudah tanpa ribet lewat WhatsApp.</p>
+        <div class="hero-actions">
+          <a href="#katalog" class="btn-primary">Lihat Katalog</a>
+          <a id="heroWaBtn" href="#" target="_blank" rel="noopener" class="btn-outline">Chat WhatsApp</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=900&q=80" alt="Ikan Hias Kurniatic_" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 3 Kartu Kategori -->
+  <section class="block">
+    <div class="container">
+      <div class="section-head">
+        <h2>Kategori Pilihan</h2>
+        <p>Klik kategori untuk langsung melihat stok ikan yang tersedia.</p>
+      </div>
+      <div class="category-grid">
+        <a href="#katalog" class="cat-card" onclick="selectCategory('Cupang')">
+          <img src="https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=600&q=80" alt="Ikan Cupang" />
+          <div class="cat-card-content">
+            <h3>Cupang</h3>
+            <span>Halfmoon, Plakat &amp; Koi</span>
+          </div>
+        </a>
+        <a href="#katalog" class="cat-card" onclick="selectCategory('Guppy')">
+          <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80" alt="Ikan Guppy" />
+          <div class="cat-card-content">
+            <h3>Guppy</h3>
+            <span>Albino Full Red, Mosaic &amp; Lainnya</span>
+          </div>
+        </a>
+        <a href="#katalog" class="cat-card" onclick="selectCategory('Molly')">
+          <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=600&q=80" alt="Ikan Molly" />
+          <div class="cat-card-content">
+            <h3>Molly</h3>
+            <span>Balloon, Marble &amp; Golden</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Keunggulan Toko -->
+  <section class="block features-bg">
+    <div class="container">
+      <div class="section-head">
+        <h2>Kenapa Beli di Kurniatic_?</h2>
+        <p>Kami pastikan setiap ikan sampai di tanganmu dalam kondisi prima.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-box">
+          <div class="feature-icon">&#128032;</div>
+          <h3>Ikan Sehat &amp; Karantina</h3>
+          <p>Semua ikan sudah melewati tahap karantina dan seleksi warna sebelum masuk katalog jual.</p>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">&#128230;</div>
+          <h3>Packing Oksigen Aman</h3>
+          <p>Pengiriman luar kota maupun COD dikemas rapi menggunakan plastik double dan oksigen penuh.</p>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">&#128172;</div>
+          <h3>Order Cepat via WA</h3>
+          <p>Tidak perlu buat akun. Pilih ikan di katalog, klik pesan, dan langsung terhubung ke admin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Katalog Produk -->
+  <section id="katalog" class="block">
+    <div class="container">
+      <div class="section-head">
+        <h2>Katalog Ikan Tersedia</h2>
+        <p>Harga dan sisa stok diperbarui secara langsung dari database.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group" id="filterGroup">
+          <button class="filter-btn active" data-category="Semua">Semua</button>
+          <button class="filter-btn" data-category="Cupang">Cupang</button>
+          <button class="filter-btn" data-category="Guppy">Guppy</button>
+          <button class="filter-btn" data-category="Molly">Molly</button>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Cari varian ikan (mis. Halfmoon, Full Red)..." />
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid">
+        <div class="empty-state">Memuat katalog ikan dari Kurniatic_...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Riwayat Ikan Terjual -->
+  <section id="riwayat" class="block features-bg">
+    <div class="container">
+      <div class="section-head">
+        <h2>Riwayat Ikan Terjual</h2>
+        <p>Transparansi daftar ikan yang sudah terjual terbaru.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Nama Ikan</th>
+              <th>Kategori</th>
+              <th>Qty</th>
+              <th>Harga Satuan</th>
+            </tr>
+          </thead>
+          <tbody id="soldHistoryBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--muted);">Memuat riwayat penjualan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Tentang Kami -->
+  <section id="tentang" class="block">
+    <div class="container">
+      <div class="about-card">
+        <div class="about-info">
+          <h2>Tentang Kurniatic_</h2>
+          <p>Kami adalah usaha budidaya dan penjualan ikan hias yang berfokus pada varian <strong>Cupang, Guppy, dan Molly</strong>. Komitmen kami adalah menyediakan ikan yang sehat, lincah, dan sesuai foto agar hobi aquascape dan koleksi akuariummu makin menyenangkan.</p>
+        </div>
+        <ul class="contact-list">
+          <li><strong>Jam Operasional:</strong> Setiap hari, 08.00 – 20.00 WIB</li>
+          <li><strong>Layanan:</strong> Eceran, Sepasang &amp; COD Area Terdekat</li>
+          <li><strong>WhatsApp:</strong> <span id="displayPhone">0812-3456-7890</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Kurniatic_ &bull; Katalog Ikan Hias Cupang, Guppy &amp; Molly.</p>
+  </footer>
+
+  <script>
+    // ====== GANTI DENGAN KREDENSIAL SUPABASE & WA KAMU ======
+    const SUPABASE_URL = "GANTI_DENGAN_PROJECT_URL_SUPABASE";
+    const SUPABASE_ANON_KEY = "GANTI_DENGAN_ANON_PUBLIC_KEY_SUPABASE";
+    const WHATSAPP_NUMBER = "6281234567890"; // Format 628xxx tanpa + atau spasi
+    // ========================================================
+
+    const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=500&q=80";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let fishProducts = [];
+    let activeCategory = "Semua";
+
+    // Set tombol WA di Hero
+    document.getElementById("heroWaBtn").href =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Halo Kurniatic_, saya ingin tanya stok ikan hias yang tersedia.")}`;
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.category === cat);
+      });
+      renderCatalog();
+    }
+
+    async function fetchCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const { data, error } = await supabaseClient
+        .from("fish_products")
+        .select("*")
+        .eq("is_available", true)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Gagal memuat katalog:", error);
+        grid.innerHTML = `<div class="empty-state">Gagal memuat data katalog. Pastikan URL &amp; Anon Key Supabase sudah benar.</div>`;
+        return;
+      }
+
+      fishProducts = data || [];
+      renderCatalog();
+    }
+
+    async function fetchSoldHistory() {
+      const tbody = document.getElementById("soldHistoryBody");
+      const { data, error } = await supabaseClient
+        .from("public_sold_history")
+        .select("*")
+        .limit(20);
+
+      if (error) {
+        console.error("Gagal memuat riwayat:", error);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum dapat memuat riwayat penjualan.</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada riwayat ikan terjual.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(item => `
+        <tr>
+          <td>${item.sale_date}</td>
+          <td><strong>${item.product_name || 'Ikan Hias'}</strong></td>
+          <td>${item.category || '-'}</td>
+          <td>${item.quantity}</td>
+          <td>${formatRupiah(item.price_at_sale)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const keyword = document.getElementById("searchInput").value.toLowerCase();
+
+      const filtered = fishProducts.filter(fish => {
+        const matchCat = activeCategory === "Semua" || fish.category === activeCategory;
+        const matchSearch =
+          (fish.name || "").toLowerCase().includes(keyword) ||
+          (fish.category || "").toLowerCase().includes(keyword);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Tidak ada ikan yang cocok dengan filter atau pencarianmu.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(fish => {
+        const isOut = fish.stock <= 0;
+        const waText = encodeURIComponent(
+          `Halo Kurniatic_, saya mau pesan *${fish.name}* (${fish.category}, ${fish.gender || 'Campur'}, ukuran ${fish.size || '-'}) harga ${formatRupiah(fish.price)}. Apakah masih tersedia?`
+        );
+        const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+
+        return `
+          <article class="card">
+            <div class="img-wrap">
+              <span class="badge-cat">${fish.category}</span>
+              <span class="badge-stock ${isOut ? 'out' : ''}">
+                ${isOut ? 'Habis' : 'Stok: ' + fish.stock}
+              </span>
+              <img src="${fish.image_url || FALLBACK_IMAGE}" alt="${fish.name}" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${fish.name}</h3>
+              <p class="card-meta">${fish.gender || 'Campur'} &bull; Ukuran ${fish.size || '-'}</p>
+              <div class="card-price">${formatRupiah(fish.price)}</div>
+              <a href="${isOut ? '#' : waLink}" target="_blank" rel="noopener" class="btn-wa ${isOut ? 'disabled' : ''}">
+                ${isOut ? 'Stok Habis' : 'Pesan via WhatsApp'}
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Event Filter Kategori
+    document.getElementById("filterGroup").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      selectCategory(e.target.dataset.category);
+    });
+
+    // Event Pencarian
+    document.getElementById("searchInput").addEventListener("input", renderCatalog);
+
+    // Load data dari Supabase saat halaman dibuka
+    fetchCatalog();
+    fetchSoldHistory();
+  </script>
+</body>
+</html>

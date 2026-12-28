@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Kurniatic_</title>
+  <!-- Supabase JS Client via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #dc2626;
+      --primary-dark: #b91c1c;
+      --primary-light: #fef2f2;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --orange: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Utilities */
+    .hidden { display: none !important; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+    /* Login Page */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #fef2f2 0%, #f8f9fa 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-brand h1 {
+      color: var(--primary);
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .login-brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: #fee2e2; color: var(--primary-dark); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-full { width: 100%; }
+
+    /* Top Header Admin */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      color: var(--primary);
+      font-size: 1.15rem;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.5rem; font-weight: 900; margin-top: 4px; }
+    .text-green { color: var(--green); }
+    .text-orange { color: var(--orange); }
+    .text-blue { color: var(--blue); }
+    .text-red { color: var(--primary); }
+
+    /* Cards & Forms Layout */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 600px;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { background: #f3f4f6; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    .stock-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>Kurniatic_</h1>
+        <p>Masuk ke Dashboard Admin</p>
+      </div>
+      <div id="loginError" class="alert hidden"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email Admin</label>
+          <input type="email" id="loginEmail" required placeholder="admin@kurniatic.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+      <p style="text-align:center; margin-top:16px; font-size:0.82rem;">
+        <a href="index.html" style="color:var(--muted); text-decoration:none;">&larr; Kembali ke Katalog Publik</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN DASHBOARD VIEW ================= -->
+  <div id="adminView" class="hidden">
+    <header>
+      <div class="header-inner">
+        <span class="brand-title">Kurniatic_ Admin</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a href="index.html" class="btn btn-outline btn-sm">Lihat Web</a>
+          <button id="logoutBtn" class="btn btn-danger btn-sm">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-ringkasan">Ringkasan</button>
+        <button class="tab-btn" data-tab="tab-produk">Katalog &amp; Stok</button>
+        <button class="tab-btn" data-tab="tab-penjualan">Catat Penjualan</button>
+        <button class="tab-btn" data-tab="tab-modal">Modal &amp; Pengeluaran</button>
+      </div>
+
+      <!-- TAB 1: RINGKASAN -->
+      <section id="tab-ringkasan" class="tab-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Omzet (Lunas)</div>
+            <div id="statOmzet" class="stat-value text-green">Rp 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Modal / Pengeluaran</div>
+            <div id="statModal" class="stat-value text-orange">Rp 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Laba Bersih</div>
+            <div id="statLaba" class="stat-value text-blue">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Stok Menipis (&le; 2)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Ikan</th>
+                  <th>Kategori</th>
+                  <th>Sisa Stok</th>
+                  <th>Harga</th>
+                </tr>
+              </thead>
+              <tbody id="lowStockBody">
+                <tr><td colspan="4" style="color:var(--muted);">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KATALOG & STOK -->
+      <section id="tab-produk" class="tab-content hidden">
+        <div class="panel">
+          <h2>Tambah Produk Ikan Baru</h2>
+          <form id="addProductForm">
+            <div class="form-grid cols-3">
+              <div class="form-group">
+                <label>Nama Varian Ikan</label>
+                <input type="text" id="prodName" required placeholder="Contoh: Cupang Halfmoon Red" />
+              </div>
+              <div class="form-group">
+                <label>Kategori</label>
+                <select id="prodCategory" required>
+                  <option value="Cupang">Cupang</option>
+                  <option value="Guppy">Guppy</option>
+                  <option value="Molly">Molly</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Gender</label>
+                <select id="prodGender">
+                  <option value="Jantan">Jantan</option>
+                  <option value="Betina">Betina</option>
+                  <option value="Sepasang">Sepasang</option>
+                  <option value="Campur">Campur</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ukuran</label>
+                <input type="text" id="prodSize" placeholder="Contoh: M, L, Remaja" />
+              </div>
+              <div class="form-group">
+                <label>Harga Jual (Rp)</label>
+                <input type="number" id="prodPrice" required min="0" placeholder="35000" />
+              </div>
+              <div class="form-group">
+                <label>Stok Awal</label>
+                <input type="number" id="prodStock" required min="0" value="1" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Link Foto Ikan (Opsional / URL Supabase Storage)</label>
+              <input type="url" id="prodImage" placeholder="https://..." />
+            </div>
+            <button type="submit" class="btn btn-primary">+ Simpan Ikan ke Katalog</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Daftar Katalog &amp; Kontrol Stok</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Ikan</th>
+                  <th>Kategori</th>
+                  <th>Harga</th>
+                  <th>Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CATAT PENJUALAN -->
+      <section id="tab-penjualan" class="tab-content hidden">
+        <div class="panel">
+          <h2>Catat Transaksi Penjualan Baru</h2>
+          <form id="addSaleForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Pilih Ikan</label>
+                <select id="saleProductId" required></select>
+              </div>
+              <div class="form-group">
+                <label>Jumlah (Qty)</label>
+                <input type="number" id="saleQty" required min="1" value="1" />
+              </div>
+              <div class="form-group">
+                <label>Nama Pembeli / WA (Privat)</label>
+                <input type="text" id="saleCustomer" placeholder="Contoh: Budi (0812xxx)" />
+              </div>
+              <div class="form-group">
+                <label>Status Pembayaran</label>
+                <select id="saleStatus">
+                  <option value="Lunas">Lunas</option>
+                  <option value="DP">DP</option>
+                  <option value="Batal">Batal</option>
+                </select>
+              </div>
+            </div>
+            <p style="font-size:0.9rem; margin-bottom:12px;">
+              Estimasi Total: <strong id="saleTotalPreview" class="text-red">Rp 0</strong>
+            </p>
+            <button type="submit" class="btn btn-primary">Simpan Penjualan (Stok Berkurang Otomatis)</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Riwayat Penjualan Terbaru</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Pembeli</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MODAL & PENGELUARAN -->
+      <section id="tab-modal" class="tab-content hidden">
+        <div class="panel">
+          <h2>Catat Modal / Pengeluaran Baru</h2>
+          <form id="addExpenseForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Keterangan Pengeluaran</label>
+                <input type="text" id="expTitle" required placeholder="Contoh: Beli Pakan Cacing Sutra" />
+              </div>
+              <div class="form-group">
+                <label>Kategori</label>
+                <select id="expCategory">
+                  <option value="Pakan">Pakan</option>
+                  <option value="Indukan">Indukan</option>
+                  <option value="Packing">Packing &amp; Oksigen</option>
+                  <option value="Obat">Obat &amp; Karantina</option>
+                  <option value="Operasional">Operasional Lainnya</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nominal (Rp)</label>
+                <input type="number" id="expAmount" required min="0" placeholder="50000" />
+              </div>
+              <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" id="expDate" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Simpan Pengeluaran</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Riwayat Modal &amp; Pengeluaran</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Keterangan</th>
+                  <th>Kategori</th>
+                  <th>Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ====== GANTI DENGAN KREDENSIAL SUPABASE KAMU ======
+    const SUPABASE_URL = "GANTI_DENGAN_PROJECT_URL_SUPABASE";
+    const SUPABASE_ANON_KEY = "GANTI_DENGAN_ANON_PUBLIC_KEY_SUPABASE";
+    // ===================================================
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let cachedProducts = [];
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    // Set tanggal hari ini pada form pengeluaran
+    document.getElementById("expDate").value = new Date().toISOString().split("T")[0];
+
+    // ====== AUTHENTICATION ======
+    async function checkSession() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        loadAllData();
+      } else {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("adminView").classList.add("hidden");
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const errBox = document.getElementById("loginError");
+      errBox.classList.add("hidden");
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        errBox.textContent = "Login gagal: " + error.message;
+        errBox.classList.remove("hidden");
+      } else {
+        checkSession();
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      checkSession();
+    });
+
+    // ====== TABS NAVIGATION ======
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // ====== LOAD ALL DATA ======
+    async function loadAllData() {
+      await Promise.all([loadSummary(), loadProducts(), loadSales(), loadExpenses()]);
+    }
+
+    async function loadSummary() {
+      const { data, error } = await supabaseClient.from("financial_summary").select("*").single();
+      if (!error && data) {
+        document.getElementById("statOmzet").textContent = formatRupiah(data.total_omzet);
+        document.getElementById("statModal").textContent = formatRupiah(data.total_modal);
+        document.getElementById("statLaba").textContent = formatRupiah(data.laba_bersih);
+      }
+    }
+
+    async function loadProducts() {
+      const { data, error } = await supabaseClient
+        .from("fish_products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) return console.error(error);
+      cachedProducts = data || [];
+
+      // Render tabel katalog admin
+      const tbody = document.getElementById("productTableBody");
+      tbody.innerHTML = cachedProducts.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong><br><small style="color:var(--muted);">${p.gender || '-'} • ${p.size || '-'}</small></td>
+          <td>${p.category}</td>
+          <td>${formatRupiah(p.price)}</td>
+          <td>
+            <div class="stock-ctrl">
+              <button class="btn btn-outline btn-sm" onclick="updateStock('${p.id}', ${p.stock - 1})">-</button>
+              <strong>${p.stock}</strong>
+              <button class="btn btn-outline btn-sm" onclick="updateStock('${p.id}', ${p.stock + 1})">+</button>
+            </div>
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">Belum ada data ikan.</td></tr>`;
+
+      // Render stok menipis
+      const lowStock = cachedProducts.filter(p => p.stock <= 2);
+      document.getElementById("lowStockBody").innerHTML = lowStock.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td class="text-red"><strong>${p.stock}</strong></td>
+          <td>${formatRupiah(p.price)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--green);">Semua stok aman!</td></tr>`;
+
+      // Isi dropdown pilih ikan di form penjualan
+      const select = document.getElementById("saleProductId");
+      select.innerHTML = cachedProducts.map(p => `
+        <option value="${p.id}" data-price="${p.price}">${p.name} (Stok: ${p.stock}) - ${formatRupiah(p.price)}</option>
+      `).join("");
+      updateSalePreview();
+    }
+
+    async function loadSales() {
+      const { data } = await supabaseClient
+        .from("sales")
+        .select("*")
+        .order("sale_date", { ascending: false })
+        .limit(20);
+
+      document.getElementById("salesTableBody").innerHTML = (data || []).map(s => `
+        <tr>
+          <td>${s.sale_date}</td>
+          <td>${s.customer_name || '-'}</td>
+          <td><strong>${formatRupiah(s.total_amount)}</strong></td>
+          <td>${s.payment_status}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4">Belum ada penjualan tercatat.</td></tr>`;
+    }
+
+    async function loadExpenses() {
+      const { data } = await supabaseClient
+        .from("expenses")
+        .select("*")
+        .order("expense_date", { ascending: false })
+        .limit(20);
+
+      document.getElementById("expensesTableBody").innerHTML = (data || []).map(ex => `
+        <tr>
+          <td>${ex.expense_date}</td>
+          <td><strong>${ex.title}</strong></td>
+          <td>${ex.category}</td>
+          <td>${formatRupiah(ex.amount)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4">Belum ada pengeluaran tercatat.</td></tr>`;
+    }
+
+    // ====== ACTIONS: PRODUK ======
+    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById("prodName").value,
+        category: document.getElementById("prodCategory").value,
+        gender: document.getElementById("prodGender").value,
+        size: document.getElementById("prodSize").value,
+        price: parseInt(document.getElementById("prodPrice").value, 10),
+        stock: parseInt(document.getElementById("prodStock").value, 10),
+        image_url: document.getElementById("prodImage").value || null
+      };
+
+      const { error } = await supabaseClient.from("fish_products").insert([payload]);
+      if (error) return alert("Gagal menyimpan: " + error.message);
+      e.target.reset();
+      loadProducts();
+    });
+
+    async function updateStock(id, newStock) {
+      if (newStock < 0) return;
+      const { error } = await supabaseClient.from("fish_products").update({ stock: newStock }).eq("id", id);
+      if (error) return alert("Gagal ubah stok: " + error.message);
+      loadProducts();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Yakin ingin menghapus ikan ini dari katalog?")) return;
+      const { error } = await supabaseClient.from("fish_products").delete().eq("id", id);
+      if (error) return alert("Gagal hapus: " + error.message);
+      loadProducts();
+    }
+
+    // ====== ACTIONS: PENJUALAN ======
+    function updateSalePreview() {
+      const sel = document.getElementById("saleProductId");
+      const qty = parseInt(document.getElementById("saleQty").value, 10) || 0;
+      const price = parseInt(sel.options[sel.selectedIndex]?.dataset.price || 0, 10);
+      document.getElementById("saleTotalPreview").textContent = formatRupiah(price * qty);
+    }
+
+    document.getElementById("saleProductId").addEventListener("change", updateSalePreview);
+    document.getElementById("saleQty").addEventListener("input", updateSalePreview);
+
+    document.getElementById("addSaleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sel = document.getElementById("saleProductId");
+      const productId = sel.value;
+      const qty = parseInt(document.getElementById("saleQty").value, 10);
+      const price = parseInt(sel.options[sel.selectedIndex]?.dataset.price || 0, 10);
+      const total = price * qty;
+
+      // 1. Insert ke tabel sales
+      const { data: saleData, error: saleErr } = await supabaseClient
+        .from("sales")
+        .insert([{
+          customer_name: document.getElementById("saleCustomer").value,
+          total_amount: total,
+          payment_status: document.getElementById("saleStatus").value
+        }])
+        .select()
+        .single();
+
+      if (saleErr) return alert("Gagal catat penjualan: " + saleErr.message);
+
+      // 2. Insert ke sale_items (trigger akan otomatis mengurangi stok)
+      const { error: itemErr } = await supabaseClient
+        .from("sale_items")
+        .insert([{
+          sale_id: saleData.id,
+          product_id: productId,
+          quantity: qty,
+          price_at_sale: price
+        }]);
+
+      if (itemErr) return alert("Gagal catat detail ikan: " + itemErr.message);
+
+      alert("Penjualan berhasil dicatat & stok otomatis berkurang!");
+      e.target.reset();
+      loadAllData();
+    });
+
+    // ====== ACTIONS: MODAL / PENGELUARAN ======
+    document.getElementById("addExpenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("expTitle").value,
+        category: document.getElementById("expCategory").value,
+        amount: parseInt(document.getElementById("expAmount").value, 10),
+        expense_date: document.getElementById("expDate").value
+      };
+
+      const { error } = await supabaseClient.from("expenses").insert([payload]);
+      if (error) return alert("Gagal simpan pengeluaran: " + error.message);
+      e.target.reset();
+      document.getElementById("expDate").value = new Date().toISOString().split("T")[0];
+      loadAllData();
+    });
+
+    // Start
+    checkSession();
+  </script>
+</body>
+</html>
